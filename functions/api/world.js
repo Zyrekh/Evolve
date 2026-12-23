@@ -3,7 +3,7 @@ export async function world({request,env}){
   if(!env.DB||!env.APP_PASSCODE)return out({error:'Portals need the database. Finish the D1 setup.'},503);
   if(request.headers.get('x-passcode')!==encodeURIComponent(env.APP_PASSCODE))return out({error:'Enter your invite passcode under System.'},401);
   try{
-    const b=await request.json(),db=env.DB,w=Number(b.world);
+    const raw=await request.text();if(raw.length>4000)return out({error:'Too long.'},413);const b=JSON.parse(raw),db=env.DB,w=Number(b.world);
     if(typeof b.key!=='string'||b.key.length<20||!Number.isInteger(w)||w<0||w>6)return out({error:'Bad request.'},400);
     const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(b.key));
     const me=[...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,24);

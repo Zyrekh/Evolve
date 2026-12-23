@@ -4,8 +4,8 @@ export async function onRequestPost({request,env}){
   if(request.headers.get('x-passcode')!==encodeURIComponent(env.APP_PASSCODE))return out({error:'Enter your AI passcode under System.'},401);
   try{
     const raw=await request.text();
-    if(raw.length>30000)return out({error:'Message too long.'},413);
-    const contents=JSON.parse(raw).messages.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:String(m.content)}]}));
+    if(raw.length>600000)return out({error:'Message too long.'},413);
+    const contents=JSON.parse(raw).messages.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:String(m.content)},...(m.images||[]).slice(0,3).map(data=>({inlineData:{mimeType:'image/jpeg',data}}))]}));
     const model=env.GEMINI_MODEL||'gemini-flash-latest';
     const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':env.GEMINI_API_KEY},body:JSON.stringify({contents})});
     if(!r.ok)return out({error:r.status===429?'AI limit reached. Try again later.':`Gemini error ${r.status}.`},502);
