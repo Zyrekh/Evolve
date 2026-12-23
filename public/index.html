@@ -20,6 +20,20 @@ small{color:var(--mu)}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
 nav button{flex:1;border:0;margin:0;padding:14px 0;color:var(--mu);font-size:12px}nav button.on{color:var(--cy);box-shadow:inset 0 2px var(--cy)}
 .msg{white-space:pre-wrap;margin:8px 0;padding:10px;border-left:2px solid var(--vi)}.me{border-color:var(--cy);margin-left:30px}
+body{background:radial-gradient(ellipse at 50% -10%,#1b2d7a 0,transparent 55%),linear-gradient(#4de8ff0d 1px,transparent 1px) 0 0/100% 28px,linear-gradient(90deg,#4de8ff0d 1px,transparent 1px) 0 0/28px 100%,var(--bg);background-attachment:fixed;min-height:100vh}
+.p{background:linear-gradient(160deg,#122457e6,#080f28f2);box-shadow:inset 0 0 28px #4de8ff1f}
+h2{text-shadow:0 0 12px var(--cy)}button.go{background:linear-gradient(90deg,var(--cy),var(--vi));border:0;box-shadow:0 0 18px #4de8ff66;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}button:active{transform:scale(.96)}
+.bar i{box-shadow:0 0 10px var(--cy)}
+.hero{text-align:center;padding:8px 0 16px}.core{position:relative;width:200px;height:200px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--cy) var(--x),#1a2b5c 0);box-shadow:0 0 45px #4de8ff55}
+.core:before{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--bg)}.core:after{content:"";position:absolute;inset:-12px;border-radius:50%;border:2px dashed #9b7bffaa;animation:spin 30s linear infinite}
+.core b{position:relative;font:700 72px/1 'Chakra Petch';text-shadow:0 0 22px var(--cy),0 0 44px var(--vi)}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--tx);font:11px 'Chakra Petch',sans-serif;text-anchor:middle}
+.fx{position:fixed;inset:0;z-index:9;display:grid;place-content:center;text-align:center;background:#050a1aee;pointer-events:none;animation:fx 2.4s forwards}.fx b{font:700 40px 'Chakra Petch';color:var(--cy);text-shadow:0 0 30px var(--vi)}
+@keyframes spin{to{transform:rotate(1turn)}}@keyframes fx{0%{opacity:0}12%,75%{opacity:1}100%{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.core:after{animation:none}}
+.gate{width:180px;height:180px;margin:10px auto;border-radius:50%;display:grid;place-items:center;font-size:64px;background:radial-gradient(circle,#050a1a 45%,transparent 70%),conic-gradient(var(--cy),var(--vi),#050a1a,var(--cy));box-shadow:0 0 60px var(--vi);animation:spin 6s linear infinite}.gate span{animation:spin 6s linear infinite reverse}
+.fx .gate{animation-duration:1s}.fx .gate span{animation:dive 2.4s forwards}@keyframes dive{to{transform:scale(0) rotate(2turn)}}nav button{font-size:11px}
+@media(prefers-reduced-motion:reduce){.gate,.gate span,.fx .gate span{animation:none}}
 </style></head><body><main id="m"></main><nav id="n"></nav>
 <script>
 const KEY='evolve1',ATTR=['Strength','Endurance','Intelligence','Discipline','Charisma','Resilience','Creativity','Inner alignment','Prosperity'];
@@ -59,9 +73,38 @@ catch(e){note=fail(e);S.chat.pop()}
 S.chat=S.chat.slice(-40);busy=false;save();render()}
 const field=(id,label,v='')=>`<label>${label}<input id="${id}" value="${esc(v)}"></label>`;
 const pick=(id,label,o,v)=>`<label>${label}<select id="${id}">${o.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('')}</select></label>`;
-const views={
+let sel=3;
+const flash=(a,b)=>{const d=document.createElement('div');d.className='fx';d.innerHTML=`<b>${a}</b><div>${b}</div>`;document.body.append(d);setTimeout(()=>d.remove(),2400)};
+const axp=i=>done().filter(q=>q.a===i).reduce((t,q)=>t+q.xp,0);
+const pt=(i,r)=>[180+r*Math.sin(i*2*Math.PI/9),160-r*Math.cos(i*2*Math.PI/9)];
+const poly=f=>ATTR.map((n,i)=>pt(i,f(i)).join()).join(' ');
+const labels=r=>ATTR.map((n,i)=>{const[x,y]=pt(i,r);return`<text x="${x}" y="${y+4}">${n.split(' ').pop()}</text>`}).join('');
+const radar=()=>`<svg viewBox="0 0 360 320" role="img" aria-label="Attribute radar">${[35,70,105].map(r=>`<polygon points="${poly(()=>r)}" fill="none" stroke="#1f4f8f"/>`).join('')}<polygon points="${poly(i=>12+Math.min(93,axp(i)/3))}" fill="#4de8ff44" stroke="#4de8ff" stroke-width="2"/>${labels(130)}</svg>`;
+const tree=()=>`<svg viewBox="0 0 360 320">${ATTR.map((n,i)=>{const[x,y]=pt(i,105),on=axp(i)>0;return`<line x1="180" y1="160" x2="${x}" y2="${y}" stroke="${on?'#4de8ff':'#26407a'}" stroke-width="${on?3:1}"/><g data-a="node" data-v="${i}" tabindex="0" role="button" aria-label="${n}"><circle cx="${x}" cy="${y}" r="22" fill="${on?'#4de8ff':'#0b1533'}" stroke="${sel===i?'#fff':'#9b7bff'}" stroke-width="3" style="filter:drop-shadow(0 0 ${on?10:4}px #9b7bff)"/><text x="${x}" y="${y+5}" style="fill:${on?'#050a1a':'#e4f1ff'}">${on?Math.floor(axp(i)/100)+1:'◇'}</text></g>`}).join('')}<circle cx="180" cy="160" r="26" fill="#9b7bff" style="filter:drop-shadow(0 0 14px #4de8ff)"/>${labels(143)}</svg>`;
+const hurt=()=>S.boss&&S.boss.start?Math.min(1500,S.boss.left,Math.floor((Date.now()-S.boss.start)/1000)):0;
+const clock=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+function arena(){const xp=d=>done().filter(q=>q.done===d).reduce((a,q)=>a+q.xp,0);let past=[],d=new Date();for(let i=0;i<7;i++){d.setDate(d.getDate()-1);const x=xp(day(d));if(x)past.push(x)}
+const g=past.length?Math.round(past.reduce((a,b)=>a+b)/past.length):30,me=xp(day()),b=S.boss;
+const rival=box(`<h2>Your shadow rival</h2><small>You today: ${me} XP</small>${bar(me/g*100)}<small>Your usual active day: ${g} XP</small>${bar(100)}<div>${me>g?'You passed your shadow today.':(g-me)+' XP to match it. Rest days are fine.'}</div>${btn('Share my player card','share')}`);
+if(!b)return box(`<h2>Summon a boss</h2>${field('bn','What are you avoiding?')}${pick('bm','Size in focus minutes',['15','45','90'],'15')}${btn('Summon','summon','','go')}`)+rival;
+const left=b.left-hurt();
+return box(`<h2>Boss: ${esc(b.t)}</h2><div class="big" id="hp">${clock(left)} HP</div><div class="bar" style="height:18px"><i id="hpb" style="width:${left/b.total*100}%;background:linear-gradient(90deg,#ff3d7f,#9b7bff)"></i></div>${b.tip?`<p>${esc(b.tip)}</p>`:''}<small>Each focused second deals damage. Up to 25 minutes per strike.</small><br>${b.start?btn('Stop strike','halt','','go'):btn('Strike now','strike','','go')}${btn(busy?'Scouting…':'Find the weak spot','weak')}${btn('Retreat','flee')}`)+rival}
+function hit(){const b=S.boss;b.left-=hurt();b.start=0;if(b.left<=0){const l=stats().lv,q=quest('Defeated: '+b.t,3,'Boss fight',b.total/60,b.total/60);q.done=day();S.quests.push(q);delete S.boss;flash('Boss defeated',(stats().lv>l?'Level up. ':'')+'+'+q.xp+' XP')}}
+setInterval(()=>{const b=S&&S.boss;if(!b||!b.start)return;const n=hurt();if(n>=Math.min(1500,b.left)){hit();save();render();return}if($('hp')){$('hp').textContent=clock(b.left-n)+' HP';$('hpb').style.width=(b.left-n)/b.total*100+'%'}},1000);
+function share(){const s=stats(),c=document.createElement('canvas');c.width=c.height=1080;const x=c.getContext('2d');x.fillStyle='#050a1a';x.fillRect(0,0,1080,1080);x.strokeStyle='#4de8ff';x.lineWidth=12;x.strokeRect(50,50,980,980);x.textAlign='center';x.shadowColor='#9b7bff';x.shadowBlur=40;x.fillStyle='#4de8ff';
+[['EVOLVE',90,190],[s.rank,330,570],['Level '+s.lv,100,730],[S.name,60,840],[s.streak+'-day streak',50,940]].forEach(([t,z,y])=>{x.font='bold '+z+'px sans-serif';x.fillText(t,540,y,900)});
+c.toBlob(async blob=>{const f=new File([blob],'evolve-card.png',{type:'image/png'});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}}else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}})}
+const W=[['Body Forge',[0,1,5],/fit|health|gym|run|sleep/i,['What movement felt good lately?','How do you recover well?']],['Mind Archive',[2],/stud|learn|exam|read|school|code/i,['Teach one thing you learned.','What are you stuck on learning?']],['Discipline Citadel',[3],/habit|disciplin|finish|project/i,['What did you finally start?','What helps you show up?']],['Social Plaza',[4],/friend|family|relationship|confiden/i,['Who helped you recently?','What conversation are you proud of?']],['Still Temple',[7],/pray|god|faith|spirit|medita|peace/i,['What grounded you today?','What are you grateful for?']],['Creator Realm',[6],/creat|art|music|writ|game|design/i,['Show an idea you are building.','What inspired you this week?']],['Wealth Harbor',[8],/money|business|career|job|sav/i,['What money or career lesson did you learn?','What small step moved your work forward?']]];
+let here=null,feed=[],reply=0,loading=false;
+const today=()=>{const n=Math.floor(Date.now()/864e5),low=i=>Math.min(...W[i][1].map(axp)),fit=W.map((w,i)=>i).filter(i=>S.goals.some(g=>W[i][2].test(g.t)));const list=fit.length&&n%3?fit:W.map((w,i)=>i).sort((a,b)=>low(a)-low(b)).slice(0,3);return list[n%list.length]};
+const ask=w=>W[w][3][new Date().getDate()%2];
+async function net(extra={}){const w=here;loading=true;render();try{const r=await fetch('/api/world',{method:'POST',headers:{'content-type':'application/json','x-passcode':encodeURIComponent(pass)},body:JSON.stringify({...extra,world:w,key:S.uid,name:S.name,avatar:S.av})});const d=await r.json().catch(()=>({}));if(!r.ok)throw d.error||'Portal unavailable.';if(here===w)feed=d.posts;if(extra.act==='post'){reply=0;if($('pt'))$('pt').value=''}}catch(e){note=typeof e==='string'?e:'You are offline.'}loading=false;render()}
+const post=(p,sub)=>`<div class="msg" style="margin-left:${sub?24:0}px"><b>${esc(p.avatar)} ${esc(p.name)}</b><br>${esc(p.body)}<br>${sub?'':btn('Reply','reply',p.id)}${p.mine?btn('Delete','pdel',p.id):btn('Report','report',p.id)+btn('Block','block',esc(p.author))}</div>`;
+const views={Portal(){const av=S.av||'🧙';if(here===null){const t=today();return box(`<h2>Today’s portal: ${W[t][0]}</h2><div class="gate"><span>${esc(av)}</span></div><p>${ask(t)}</p>${pick('av','Your avatar',['🧙','🥷','🧑‍🚀','🦅','🐺','🔥'],av)}${btn('Enter portal','enter',t,'go')}<p><small>18+. Others see your name, avatar and posts. Keep addresses, numbers and private matters out. Share your experience without attacking others’ beliefs.</small></p>`)+box('<h2>Other worlds</h2>'+W.map((w,i)=>btn(w[0],'enter',i)).join(''))}
+const seen=feed.filter(p=>!(S.blocked||[]).includes(p.author));
+return box(`<h2>${W[here][0]}</h2><p>${ask(here)}</p><textarea id="pt" rows="3" maxlength="500" aria-label="Your post"></textarea>${btn(reply?'Send reply':'Share','post','','go')}${reply?btn('Cancel reply','reply',0):''}${btn('Refresh','refresh')}${btn('Add portal mission','mission')}${btn('Leave','leave')}${loading?'<br><small>Opening…</small>':''}`)+(seen.filter(p=>!p.parent).map(p=>box(post(p)+seen.filter(c=>c.parent===p.id).reverse().map(c=>post(c,1)).join(''))).join('')||box('No voices here yet. Be the first.'))},
 Home(){const s=stats(),t=S.quests.filter(q=>q.day===day());
-return box(`<div class="sig">${s.rank}</div><h1>${esc(S.name)}</h1><div class="big">Level ${s.lv}</div><small>${s.left} of ${s.lv*100} XP · ${s.streak}-day streak</small>${bar(s.left/s.lv)}`)+
+ return `<div class="hero"><div class="core" style="--x:${s.left/s.lv}%"><b>${s.rank}</b></div><h1>${esc(S.name)}</h1><div class="big">Level ${s.lv}</div><small>${s.left} of ${s.lv*100} XP, ${s.streak}-day streak, ${t.filter(q=>q.done).length} of ${t.length} quests cleared</small></div>`+arena()+
 box(`<h2>Check in</h2>${pick('mood','Mood',['Good','Okay','Rough'],S.check.mood)}${pick('energy','Energy',['High','Medium','Low'],S.check.energy)}${field('time','Free time today (minutes)',S.check.time)}${field('focus','Main priority',S.check.focus)}${btn(busy?'Summoning quests…':'Get today’s quests','gen','','go')}`)+
 `<h2>Today’s quests</h2>`+(t.map(q=>box(`<h3>${q.done?'✓ ':''}${esc(q.t)}</h3><p>${esc(q.desc)}</p><small>${ATTR[q.a]}, ${q.mins} min, +${q.xp} XP${q.goal?', goal: '+esc(q.goal):''}</small><br>`+(q.done?'':btn('Complete','done',q.id,'go')+btn('Edit','edit',q.id)+btn('Reject','drop',q.id)))).join('')||box('No quests yet. Check in above to receive them.'))+
 box(`<h2>Add your own</h2>${field('qt','Quest')}${pick('qa','Attribute',ATTR)}${btn('Add quest','add')}`)},
@@ -69,11 +112,10 @@ Chat(){return box(`<h2>${esc(S.ai)}</h2>${S.chat.map(c=>`<div class="msg ${c.rol
 Goals(){return S.goals.map((g,i)=>box(`<h3>${esc(g.t)}</h3><small>${esc(g.by||'No deadline')}, ${g.p}% done</small>${bar(g.p)}${btn('+10%','prog',i)}${btn('Remove','ungoal',i)}`)).join('')+
 box(`<h2>New goal</h2>${field('gt','Goal')}<label>Deadline<input id="gd" type="date"></label>${btn('Add goal','goal','','go')}`)+
 box(`<h2>Journal</h2><textarea id="jt" rows="4" aria-label="Journal entry"></textarea>${btn('Save entry','journal')}<small> Never sent to the AI.</small>${S.journal.map((j,i)=>`<div class="msg"><small>${j.d}</small><br>${esc(j.x)}<br>${btn('Delete','unj',i)}</div>`).reverse().join('')}`)},
-Skills(){const x=i=>done().filter(q=>q.a===i).reduce((t,q)=>t+q.xp,0);
-return [['Physical',[['Fitness consistency',0],['Endurance',1],['Recovery habits',5]]],['Intellect',[['Learning mastery',2],['Problem solving',2,200]]],['Personal',[['Discipline',3],['Communication',4],['Reflection',7]]],['Career and life',[['Creativity',6],['Financial literacy',8]]]].map(([b,l])=>box(`<h2>${b}</h2>`+l.map(([n,a,need=0])=>{const p=x(a)-need;return`<div class="msg">${p>0?'✦':'◇'} ${n}, level ${p>0?Math.floor(p/100)+1:0}${bar(p>0?p%100:0)}<small>${p>0?'Grows':'Unlocks'} with ${ATTR[a]} quests${need?' after '+need+' XP':''}</small></div>`}).join(''))).join('')+
+Skills(){const x=axp(sel);return box(`<h2>Skill constellation</h2>${tree()}<h3>${ATTR[sel]}</h3><small>${x?'Level '+(Math.floor(x/100)+1)+', '+x%100+' of 100 XP':'Locked. Complete a '+ATTR[sel]+' quest to light it.'}</small>${bar(x%100)}`)+
 box(`<h2>Wellness log</h2>${field('sl','Hours slept')}${field('wa','Glasses of water')}${field('mv','Minutes active')}${btn('Log today','well','','go')}${(S.well||[]).slice(-7).reverse().map(w=>`<div>${w.d}: ${esc(w.s)||'-'} h sleep, ${esc(w.w)||'-'} water, ${esc(w.m)||'-'} min active</div>`).join('')}`)},
 Status(){const s=stats(),a=done(),w=new Date();w.setDate(w.getDate()-6);const wk=a.filter(q=>q.done>=day(w));
-return box(`<h2>Attributes</h2>${ATTR.map((n,i)=>{const x=a.filter(q=>q.a===i).reduce((t,q)=>t+q.xp,0);return`${n}, level ${Math.floor(x/100)}${bar(x%100)}`}).join('')}<small>Game scores from completed quests, not measures of you.</small>`)+
+return box(`<h2>Attributes</h2>${radar()}${ATTR.map((n,i)=>{const x=a.filter(q=>q.a===i).reduce((t,q)=>t+q.xp,0);return`${n}, level ${Math.floor(x/100)}${bar(x%100)}`}).join('')}<small>Game scores from completed quests, not measures of you.</small>`)+
 box(`<h2>Last 7 days</h2><p>${wk.length} quests, ${wk.reduce((t,q)=>t+q.xp,0)} XP.${wk.length?' Untouched: '+(ATTR.filter((n,i)=>!wk.some(q=>q.a===i)).join(', ')||'none')+'.':' Complete a quest to start your report.'}</p>`)+
 box(`<h2>Achievements</h2>${[['First step',a.length>=1],['Ten quests',a.length>=10],['Seven active days',s.days>=7],['Level 5',s.lv>=5]].map(([n,ok])=>`<div>${ok?'✦ Unlocked: ':'◇ Locked: '}${n}</div>`).join('')}`)},
 System(){return box(`<h2>Companion</h2>${field('cn','Name',S.ai)}${pick('ct','Style',['gentle','direct','playful'],S.tone)}${btn('Save style','style')}`)+
@@ -83,16 +125,32 @@ box(`<h2>Your data</h2><p>Saved in this browser only. Chat, goals and remembered
 function render(){const keep={};document.querySelectorAll('input,textarea,select').forEach(e=>keep[e.id]=e.value);
 if(!S){$('n').hidden=true;$('m').innerHTML=box(`<h1>The system has awakened</h1><p>Your life is the game. Your potential is unlimited.</p>${field('on','What should I call you?')}${field('og','One goal you care about')}${btn('Begin','start','','go')}`);return}
 $('n').hidden=false;$('m').innerHTML=(note?box(esc(note)):'')+views[tab]();
-$('n').innerHTML=Object.keys(views).map(v=>btn(v,'tab',v,v===tab?'on':'')).join('');
+$('n').innerHTML=Object.keys(views).map(v=>btn({Portal:'◉',Home:'⬢',Chat:'✦',Goals:'◎',Skills:'✳',Status:'▲',System:'⚙'}[v]+'<br>'+v,'tab',v,v===tab?'on':'')).join('');
 Object.entries(keep).forEach(([k,v])=>{if($(k)&&v)$(k).value=v})}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
 if(busy&&a!=='tab')return;note='';if(a!=='wipe')arm=false;
 const clear=(...i)=>i.forEach(x=>$(x).value='');
 if(a==='start'){if(!val('on'))return;S={name:val('on'),ai:'Nova',tone:'gentle',check:{mood:'Okay',energy:'Medium',time:'30',focus:''},quests:[],goals:val('og')?[{t:val('og'),p:0}]:[],journal:[],chat:[],mem:[]};save();render();return}
 const q=S.quests.find(x=>String(x.id)===v);
+if(a==='summon'&&val('bn')){const n=+val('bm')*60;S.boss={t:val('bn'),total:n,left:n,start:0};clear('bn')}
+if(a==='strike'&&S.boss)S.boss.start=Date.now();
+if(a==='halt'&&S.boss?.start)hit();
+if(a==='flee')delete S.boss;
+if(a==='share'){share();return}
+if(a==='weak'&&S.boss){if(!ai)return;const b=S.boss;busy=true;render();ai([{role:'user',content:persona()+' I am avoiding: '+b.t+'. Give me one concrete first step that takes 2 minutes. One sentence.'}]).then(r=>b.tip=r.text).catch(e=>note=fail(e)).finally(()=>{busy=false;save();render()});return}
+if(a==='enter'){S.uid=S.uid||crypto.randomUUID();if($('av'))S.av=val('av');here=+v;feed=[];reply=0;save();flash(`<div class="gate"><span>${esc(S.av||'🧙')}</span></div>`,'Entering '+W[here][0]);net();return}
+if(a==='leave')here=null;
+if(a==='refresh'){net();return}
+if(a==='post'){net({act:'post',body:val('pt'),parent:reply});return}
+if(a==='report'){net({act:'report',id:v});return}
+if(a==='pdel'){net({act:'delete',id:v});return}
+if(a==='reply'){reply=+v;render();$('pt').focus();return}
+if(a==='block')(S.blocked=S.blocked||[]).push(v);
+if(a==='mission'){const t='Portal mission: '+ask(here);if(!S.quests.some(q=>q.t===t&&q.day===day())){S.quests.push(quest(t,W[here][1][0],'Act on it or talk it over with someone.'));note='Added to today’s quests.'}}
+if(a==='node')sel=+v;
 if(a==='tab'){tab=v;scrollTo(0,0)}
 if(a==='gen'){S.check={mood:val('mood'),energy:val('energy'),time:val('time'),focus:val('focus')};gen().then(()=>{save();render()})}
-if(a==='done'&&q&&!q.done){const l=stats().lv;q.done=day();if(stats().lv>l)note='Level up. You reached level '+stats().lv+'.'}
+if(a==='done'&&q&&!q.done){const l=stats().lv;q.done=day();stats().lv>l?flash('Level up','You reached level '+stats().lv):flash('+'+q.xp+' XP','Quest cleared: '+esc(q.t))}
 if(a==='drop')S.quests=S.quests.filter(x=>x!==q);
 if(a==='edit'){S.quests=S.quests.filter(x=>x!==q);render();$('qt').value=q.t;$('qa').value=ATTR[q.a];$('qt').focus();save();return}
 if(a==='add'&&val('qt')){S.quests.push(quest(val('qt'),ATTR.indexOf(val('qa')),'Your quest.'));clear('qt')}
@@ -112,7 +170,7 @@ if(a==='clear'){S.chat=[];note='Chat cleared.'}
 if(a==='export'){$('ex').value=JSON.stringify(S);$('ex').select();return}
 if(a==='wipe'){if(!arm){arm=true}else{try{localStorage.removeItem(KEY)}catch(x){}S=null;tab='Home';arm=false}}
 if(S)save();render()});
-render();
+render();if(S)flash('EVOLVE','System awakening…');
 let pass='';try{pass=localStorage.getItem('evolvePass')||''}catch(e){}
 ai=async messages=>{const r=await fetch('/api/ai',{method:'POST',headers:{'content-type':'application/json','x-passcode':encodeURIComponent(pass)},body:JSON.stringify({messages})});const d=await r.json().catch(()=>({}));if(!r.ok)throw{msg:d.error||'AI is unavailable.'};return d};
 ai.json=async p=>JSON.parse((await ai([{role:'user',content:p}])).text.replace(/```json|```/g,'').trim());
