@@ -105,21 +105,32 @@ const post=(p,sub)=>`<div class="msg" style="margin-left:${sub?24:0}px"><b>${esc
 const P={stand:[50,35,50,70,38,52,35,70,62,52,65,70,44,92,42,115,56,92,58,115],squat:[48,55,44,82,66,62,84,60,68,64,86,62,70,88,56,115,74,90,62,115],arms:[50,35,50,70,32,26,28,6,68,26,72,6,44,92,42,115,56,92,58,115],punch:[50,35,50,70,36,50,48,38,72,37,94,36,38,92,30,115,62,92,70,115],lunge:[46,48,46,80,34,66,40,80,58,66,52,80,70,90,72,115,34,108,12,115]};
 const path=a=>{const q=i=>a[i*2]+' '+a[i*2+1];return`M${q(0)}L${q(1)}M${q(0)}L${q(2)}L${q(3)}M${q(0)}L${q(4)}L${q(5)}M${q(1)}L${q(6)}L${q(7)}M${q(1)}L${q(8)}L${q(9)}`};
 let three=null;
-function coach(k){if(!Object.hasOwn(P,k))return'';if(three)return`<canvas data-pose="${k}" width="300" height="360" style="display:block;width:100%;max-width:240px;margin:auto" role="img" aria-label="3D coach showing ${k}"></canvas>`;const move=(n,a,b)=>`<animate attributeName="${n}" values="${a};${b};${b};${a}" dur="3s" repeatCount="indefinite"/>`,A=P.stand,B=P[k];
+function coach(k){if(!Object.hasOwn(P,k))return'';if(three)return`<canvas data-pose="${k}" width="300" height="360" style="touch-action:pan-y;display:block;width:100%;max-width:240px;margin:auto" role="img" aria-label="3D coach showing ${k}"></canvas>`;const move=(n,a,b)=>`<animate attributeName="${n}" values="${a};${b};${b};${a}" dur="3s" repeatCount="indefinite"/>`,A=P.stand,B=P[k];
 return`<svg viewBox="0 0 100 124" style="max-width:220px;margin:auto" role="img" aria-label="Avatar showing ${k}"><path d="${path(A)}" fill="none" stroke="#4de8ff" stroke-width="5" stroke-linecap="round">${move('d',path(A),path(B))}</path><text x="${A[0]}" y="${A[1]-7}" style="font-size:22px">${esc(S.av||'🧙')}${move('x',A[0],B[0])}${move('y',A[1]-7,B[1]-7)}</text></svg>`}
-function build(){const T=THREE,r=new T.WebGLRenderer({antialias:true,alpha:true});r.setSize(300,360,false);
-const scene=new T.Scene(),cam=new T.PerspectiveCamera(32,300/360,1,1000),man=new T.Group();scene.add(man,new T.HemisphereLight(0xcfefff,0x241650,1.1));const sun=new T.DirectionalLight(0xffffff,.7);sun.position.set(40,80,100);scene.add(sun);
-const mat=c=>new T.MeshStandardMaterial({color:c,roughness:.45,metalness:.2}),skin=mat(0xffc9a3),suit=mat(0x2f7dff),dark=mat(0x6a4bd8);
-const add=(g,m)=>{const x=new T.Mesh(g,m);man.add(x);return x},ball=(rad,m)=>add(new T.SphereGeometry(rad,16,12),m),tube=(a,b,m)=>add(new T.CylinderGeometry(b,a,1,12),m);
-const bones=[[0,1,5,7,suit,0,0],[0,2,3,2.6,suit,1,1],[2,3,2.6,2,skin,1,1],[0,4,3,2.6,suit,-1,-1],[4,5,2.6,2,skin,-1,-1],[1,6,4,3,dark,1,1],[6,7,3,2.2,dark,1,1],[1,8,4,3,dark,-1,-1],[8,9,3,2.2,dark,-1,-1]].map(b=>({b,m:tube(b[2],b[3],b[4]),a:ball(b[2],b[4]),z:ball(b[3],b[4])}));
-const head=ball(9,skin),hair=add(new T.SphereGeometry(9.6,16,12,0,Math.PI*2,0,1.2),dark),eyes=[ball(1.3,mat(0x050a1a)),ball(1.3,mat(0x050a1a))],up=new T.Vector3(0,1,0),floor=add(new T.CylinderGeometry(34,34,1,40),mat(0x14306b));floor.position.y=-60;
-cam.position.set(0,12,250);cam.lookAt(0,0,0);
-three={draw(c,t){const k=c.dataset.pose,w=(1-Math.cos(t/480))/2,pose=P.stand.map((v,i)=>v+(P[k][i]-v)*w),v=(i,z)=>new T.Vector3(pose[i*2]-50,60-pose[i*2+1],z);
-for(const o of bones){const[i,j,,,,za,zb]=o.b,A=v(i,za*(i?5:0)),B=v(j,zb*6),d=B.clone().sub(A);o.m.position.copy(A).add(B).multiplyScalar(.5);o.m.scale.y=d.length();o.m.quaternion.setFromUnitVectors(up,d.normalize());o.a.position.copy(A);o.z.position.copy(B)}
-const h=v(0,0).add(new T.Vector3(0,10,0));head.position.copy(h);hair.position.copy(h);eyes.forEach((e,i)=>e.position.set(h.x+(i?3:-3),h.y+1,8.4));
-man.rotation.y=Math.sin(t/2600)*.9;r.render(scene,cam);const x=c.getContext('2d');x.clearRect(0,0,300,360);x.drawImage(r.domElement,0,0)}}}
-const lib=document.createElement('script');lib.src='https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js';
-lib.onload=()=>{try{build();if(S)render()}catch(e){three=null}};document.head.append(lib);
+function build(model){const T=THREE,r=new T.WebGLRenderer({antialias:true,alpha:true});r.setSize(300,360,false);r.outputEncoding=T.sRGBEncoding;
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,300/360,.1,50),man=new T.Group();man.add(model);scene.add(man,new T.HemisphereLight(0xffffff,0x334477,.9));const sun=new T.DirectionalLight(0xffffff,.8);sun.position.set(2,4,3);scene.add(sun);
+const floor=new T.Mesh(new T.CircleGeometry(.8,40),new T.MeshBasicMaterial({color:0x14306b}));floor.rotation.x=-Math.PI/2;scene.add(floor);cam.position.set(0,1.25,4.3);cam.lookAt(0,.92,0);
+const bone={},rest=[];model.traverse(o=>{if(o.isMesh)o.frustumCulled=false;if(o.isBone){bone[o.name.replace('mixamorig','').replace(':','')]=o;rest.push([o,o.quaternion.clone(),o.position.clone()])}});
+man.updateMatrixWorld(true);const wq=o=>o.getWorldQuaternion(new T.Quaternion()),wp=o=>o.getWorldPosition(new T.Vector3()),keep={};['Neck','LeftFoot','RightFoot'].forEach(n=>keep[n]=wq(bone[n]));
+const ground=Math.min(wp(bone.LeftFoot).y,wp(bone.RightFoot).y);floor.position.y=wp(bone.LeftToeBase).y-.03;
+const setWorld=(o,q)=>{o.quaternion.copy(wq(o.parent).invert().multiply(q));o.updateMatrixWorld(true)};
+const aim=(a,b,d)=>{const o=bone[a],cur=wp(bone[b]).sub(wp(o)).normalize();setWorld(o,new T.Quaternion().setFromUnitVectors(cur,d.normalize()).multiply(wq(o)))};
+const stand={sp:[0,1,0],la:[.14,-1,0],lf:[.08,-1,.1],ra:[-.14,-1,0],rf:[-.08,-1,.1],lt:[.04,-1,0],ls:[0,-1,0],rt:[-.04,-1,0],rs:[0,-1,0]};
+const guard={...stand,la:[.25,-.85,.35],lf:[-.3,.75,.55],ra:[-.25,-.85,.35],rf:[.3,.75,.55],lt:[.2,-1,.2],ls:[.05,-1,0],rt:[-.2,-1,-.2],rs:[-.05,-1,-.1]};
+const moves={stand:[stand,stand,.4],squat:[stand,{...stand,sp:[0,1,.55],la:[.1,0,1],lf:[0,0,1],ra:[-.1,0,1],rf:[0,0,1],lt:[.18,-.12,1],ls:[0,-1,-.5],rt:[-.18,-.12,1],rs:[0,-1,-.5]},1.1],arms:[stand,{...stand,la:[.3,1,0],lf:[.05,1,0],ra:[-.3,1,0],rf:[-.05,1,0]},.25],punch:[guard,{...guard,sp:[0,1,.15],ra:[.1,0,1],rf:[.05,0,1]},.9],lunge:[stand,{...stand,sp:[0,1,.08],lt:[.06,-.35,1],ls:[0,-1,0],rt:[-.06,-1,-.45],rs:[0,-.4,-1]},1.25]};
+let turn=0,x0=null;addEventListener('pointerdown',e=>x0=e.target.dataset?.pose?e.clientX:null);addEventListener('pointermove',e=>{if(x0!==null){turn+=(e.clientX-x0)/80;x0=e.clientX}});addEventListener('pointerup',()=>x0=null);addEventListener('pointercancel',()=>x0=null);
+const ease=x=>x*x*(3-2*x);
+return{draw(c,t){const k=c.dataset.pose,[A,B,angle]=moves[k],s=t/1000%(k==='punch'?1.6:3.8),w=k==='punch'?(s<.25?ease(s/.25):s<.4?1:s<.8?1-ease((s-.4)/.4):0):(s<1.5?ease(s/1.5):s<2?1:s<3.3?1-ease((s-2)/1.3):0);
+man.rotation.y=0;man.position.set(0,0,0);rest.forEach(([o,q,p])=>{o.quaternion.copy(q);o.position.copy(p)});man.updateMatrixWorld(true);
+const d=n=>new T.Vector3(...A[n]).normalize().lerp(new T.Vector3(...B[n]).normalize(),w);
+aim('Spine','Spine1',d('sp'));
+[['Left','l'],['Right','r']].forEach(([S_,s_])=>{aim(S_+'Arm',S_+'ForeArm',d(s_+'a'));aim(S_+'ForeArm',S_+'Hand',d(s_+'f'));aim(S_+'UpLeg',S_+'Leg',d(s_+'t'));aim(S_+'Leg',S_+'Foot',d(s_+'s'));setWorld(bone[S_+'Foot'],keep[S_+'Foot'])});
+setWorld(bone.Neck,keep.Neck);
+const L=wp(bone.LeftFoot),R=wp(bone.RightFoot);man.position.set(-(L.x+R.x)/2,ground-Math.min(L.y,R.y),-(L.z+R.z)/2);
+man.updateMatrixWorld(true);const yaw=angle+turn,pos=man.position.clone().applyAxisAngle(new T.Vector3(0,1,0),yaw);man.rotation.y=yaw;man.position.copy(pos);
+r.render(scene,cam);const x=c.getContext('2d');x.clearRect(0,0,300,360);x.drawImage(r.domElement,0,0)}}}
+const js=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.append(e)}),npm='https://cdn.jsdelivr.net/npm/three@0.147.0/';
+js(npm+'build/three.min.js').then(()=>js(npm+'examples/js/loaders/GLTFLoader.js')).then(()=>new THREE.GLTFLoader().load('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r147/examples/models/gltf/Xbot.glb',g=>{try{three=build(g.scene);if(S)render()}catch(e){console.warn(e)}})).catch(()=>{});
 let last=0;const frame=t=>{if(three&&t-last>50){last=t;document.querySelectorAll('canvas[data-pose]').forEach(c=>{const b=c.getBoundingClientRect();if(b.bottom>0&&b.top<innerHeight)three.draw(c,t)})}requestAnimationFrame(frame)};requestAnimationFrame(frame);
 async function teach(t){if(!ai){note='AI is not ready.';return}busy=true;render();try{const r=await ai.json(persona()+' Teach me: '+t+'. Beginner safe; solo drills only for martial arts; no dangerous techniques. Reply only JSON {"title","safety","steps":[{"text","pose":"stand|squat|arms|punch|lunge|none"}]} with 3 to 6 steps. Use pose none unless it truly matches.');if(!r.steps.length)throw 0;S.lesson={title:String(r.title),safety:String(r.safety),steps:r.steps.slice(0,6),i:0,tip:''}}catch(e){note=fail(e)}busy=false;save();render()}
 async function camera(mode){if($('cam'))return;const box2=document.createElement('div');box2.style.cssText='position:fixed;inset:0;z-index:8;background:#050a1a;overflow:auto;padding:12px;text-align:center';
